@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjective Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #102746, #070b14 60%);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 680px;
+  background: rgba(12, 20, 35, .96);
+  border: 1px solid #24476e;
+  border-radius: 24px;
+  padding: 35px;
+  box-shadow: 0 0 45px #087bff18;
+}
+
+.tag {
+  text-align: center;
+  color: #54aaff;
+  letter-spacing: 5px;
+  font-size: 12px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 35px;
+  margin: 15px 0;
+}
+
+.subtitle {
+  text-align: center;
+  color: #8fa5c1;
+  margin-bottom: 30px;
+}
+
+.progress {
+  background: #202c3e;
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+
+#bar {
+  background: linear-gradient(90deg, #087bff, #62c5ff);
+  height: 100%;
+  width: 0%;
+  transition: .3s;
+}
+
+#number {
+  color: #63b4ff;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+#question {
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 22px 0;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  border: 1px solid #263b56;
+  border-radius: 13px;
+  background: #142033;
+  color: #fff;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+  border-color: #2998ff;
+  background: #1d3452;
+  transform: translateY(-2px);
+}
+
+.option.correct {
+  border-color: #36d98a;
+  background: #123b2b;
+}
+
+.option.wrong {
+  border-color: #ff637c;
+  background: #421e2a;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+#feedback {
+  min-height: 45px;
+  margin-top: 20px;
+  line-height: 1.5;
+}
+
+#next, #restart {
+  display: none;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px;
+  background: #168cff;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#next:hover, #restart:hover {
+  background: #45a5ff;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+#score {
+  font-size: 48px;
+  color: #58b3ff;
+  margin: 25px;
+}
+
+@media(max-width:500px) {
+  .container {
+    padding: 23px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  #question {
+    font-size: 19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="quiz">
+    <div class="tag">GRAMMAR CHALLENGE</div>
+    <h1>ADJECTIVE QUIZ</h1>
+    <div class="subtitle">14 Questions · Test Your Knowledge</div>
+
+    <div class="progress">
+      <div id="bar"></div>
+    </div>
+
+    <div id="number"></div>
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="feedback"></div>
+
+    <button id="next" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <div id="result">
+    <div class="tag">QUIZ COMPLETED</div>
+    <h1>Well Done!</h1>
+    <p>Your final score</p>
+    <div id="score"></div>
+    <p id="message"></p>
+    <button id="restart" onclick="restartQuiz()">Try Again</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"Choose the correct sentence:",
+o:["She looks beautifully today.","She looks beautiful today.","She beautiful looks today.","She is look beautiful today."],
+a:1,
+e:"Beautiful is an adjective after the linking verb looks."
+},
+{
+q:"Choose the correct adjective order:",
+o:["A small Italian beautiful car","A beautiful small Italian car","An Italian beautiful small car","A small beautiful Italian car"],
+a:1,
+e:"Opinion usually comes before size and origin."
+},
+{
+q:"The test was ___ than I had expected.",
+o:["more easier","easiest","much easier","most easy"],
+a:2,
+e:"Much can modify a comparative adjective such as easier."
+},
+{
+q:"Which sentence is grammatically incorrect?",
+o:["The soup tastes delicious.","She speaks politely.","He seems angrily.","The children look tired."],
+a:2,
+e:"Seems is a linking verb here, so it needs the adjective angry."
+},
+{
+q:"This is the ___ movie I have ever watched.",
+o:["more interesting","most interesting","interestingest","much interesting"],
+a:1,
+e:"Most interesting is the superlative form."
+},
+{
+q:"Which word is an adjective? 'The extremely nervous student answered correctly.'",
+o:["Extremely","Nervous","Correctly","Answered"],
+a:1,
+e:"Nervous describes the student. Extremely modifies nervous."
+},
+{
+q:"Choose the correct sentence:",
+o:["The coffee is enough hot.","The coffee enough is hot.","The coffee is hot enough.","Enough the coffee is hot."],
+a:2,
+e:"Enough comes after an adjective."
+},
+{
+q:"My brother is ___ at solving puzzles than I am.",
+o:["good","best","better","more good"],
+a:2,
+e:"Better is the comparative form of good."
+},
+{
+q:"Choose the correct adjective order:",
+o:["An expensive new Japanese camera","A Japanese expensive new camera","A new Japanese expensive camera","An expensive Japanese new camera"],
+a:0,
+e:"Opinion, age, then origin."
+},
+{
+q:"Which sentence uses an adjective, not an adverb?",
+o:["He drives carefully.","She answered confidently.","The flowers smell wonderful.","They worked quietly."],
+a:2,
+e:"Wonderful describes the flowers after the linking verb smell."
+},
+{
+q:"The weather was ___ cold for us to go swimming.",
+o:["enough","too","such","more"],
+a:1,
+e:"Too cold means excessively cold for the activity."
+},
+{
+q:"This is the ___ school from our house.",
+o:["farther","farthest","more far","most farther"],
+a:1,
+e:"Farthest is the superlative form of far in this context."
+},
+{
+q:"Choose the grammatically correct sentence:",
+o:["She bought a red beautiful silk dress.","She bought a beautiful silk red dress.","She bought a beautiful red silk dress.","She bought a silk beautiful red dress."],
+a:2,
+e:"Opinion, color, then material."
+},
+{
+q:"Although the task seemed ___, we completed it successfully.",
+o:["difficulty","difficultly","difficult","more difficulty"],
+a:2,
+e:"Seemed is a linking verb, so it is followed by an adjective."
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  answered = false;
+
+  const q = questions[current];
+
+  document.getElementById("number").textContent =
+    "QUESTION " + (current + 1) + " / " + questions.length;
+
+  document.getElementById("bar").style.width =
+    (current / questions.length * 100) + "%";
+
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display = "none";
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.o.forEach((text, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = String.fromCharCode(65 + index) + ". " + text;
+    btn.onclick = () => chooseAnswer(index, btn);
+    options.appendChild(btn);
+  });
+}
+
+function chooseAnswer(index, button) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (index === q.a) {
+    score++;
+    button.classList.add("correct");
+    document.getElementById("feedback").textContent =
+      "✓ Correct! " + q.e;
+    document.getElementById("feedback").style.color = "#55e6a5";
+  } else {
+    button.classList.add("wrong");
+    buttons[q.a].classList.add("correct");
+    document.getElementById("feedback").textContent =
+      "✗ Incorrect. " + q.e;
+    document.getElementById("feedback").style.color = "#ff8295";
+  }
+
+  document.getElementById("next").style.display = "block";
+  document.getElementById("next").textContent =
+    current === questions.length - 1 ? "View Results →" : "Next Question →";
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("score").textContent =
+    score + " / " + questions.length;
+
+  let message;
+
+  if (score >= 12) message = "Outstanding! Excellent grammar skills.";
+  else if (score >= 9) message = "Great work! You know your adjectives.";
+  else if (score >= 6) message = "Good effort. Keep practicing!";
+  else message = "Keep learning. Every mistake helps you improve.";
+
+  document.getElementById("message").textContent = message;
+  document.getElementById("restart").style.display = "block";
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  showQuestion();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
